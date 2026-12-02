@@ -1,5 +1,5 @@
 Prefix: RSTX
-Next: 4
+Next: 5
 
 # Open work
 ### RSTX-1 · P3 · Point fork badges at the fork package and CI
@@ -27,5 +27,14 @@ Next: 4
 - **Problem:** The clock and getpid benchmark loops discard their results without black-boxing or a correctness oracle, so optimizer elimination or hoisting can make the timing unrepresentative. The busy-host getpid run reported sub-nanosecond estimates; that run is not a performance verdict.
 - **Recommendation:** Use observable inputs and results, verify completed work, and inspect the compiled workload before using it for comparisons.
 - **Fix with:** refactor-benchmarks
+- **Effort:** S
+
+### RSTX-4 · P3 · Receive ancillary data without requesting a peer address
+
+- **Area:** network
+- **Where:** src/net/send_recv/msg.rs; src/backend/linux_raw/net/syscalls.rs; src/backend/libc/net/syscalls.rs
+- **Problem:** laputa-rustix 1.1.6 always supplies sockaddr storage when recvmsg receives a descriptor on an already-connected Unix stream. Manganese's frozen appliance ABI records SCM_RIGHTS with msg_name=NULL. A native x86-64 musl trace of the network-worker TLS bootstrap reported an extra recvmsg argument combination only because the Rustix call requested a source address. A narrow libc receive call with msg_name=NULL lets that caller keep using Rustix's ancillary drain.
+- **Recommendation:** Add a connected-socket receive API that leaves msg_name null and independently returns the byte count, flags and owned ancillary messages. Preserve the existing address-returning API. Test a Unix stream pair passing an SCM_RIGHTS descriptor with MSG_CMSG_CLOEXEC, a truncated control buffer with deterministic fd cleanup, and a trace showing msg_name=NULL on Linux. Verify both backends.
+- **Fix with:** api-surface-and-module-boundaries
 - **Effort:** S
 
