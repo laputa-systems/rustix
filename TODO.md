@@ -1,5 +1,5 @@
 Prefix: RSTX
-Next: 5
+Next: 6
 
 # Open work
 ### RSTX-1 · P3 · Point fork badges at the fork package and CI
@@ -36,5 +36,14 @@ Next: 5
 - **Problem:** laputa-rustix 1.1.6 always supplies sockaddr storage when recvmsg receives a descriptor on an already-connected Unix stream. Manganese's frozen appliance ABI records SCM_RIGHTS with msg_name=NULL. A native x86-64 musl trace of the network-worker TLS bootstrap reported an extra recvmsg argument combination only because the Rustix call requested a source address. A narrow libc receive call with msg_name=NULL lets that caller keep using Rustix's ancillary drain.
 - **Recommendation:** Add a connected-socket receive API that leaves msg_name null and independently returns the byte count, flags and owned ancillary messages. Preserve the existing address-returning API. Test a Unix stream pair passing an SCM_RIGHTS descriptor with MSG_CMSG_CLOEXEC, a truncated control buffer with deterministic fd cleanup, and a trace showing msg_name=NULL on Linux. Verify both backends.
 - **Fix with:** api-surface-and-module-boundaries
+- **Effort:** S
+
+### RSTX-5 · P3 · Expose F_BARRIERFSYNC on Apple targets
+
+- **Area:** filesystem
+- **Where:** src/fs/fcntl_apple.rs; src/backend/libc/fs/syscalls.rs (fcntl_fullfsync)
+- **Problem:** laputa-rustix 1.1.6 wraps fcntl(F_FULLFSYNC) as rustix::fs::fcntl_fullfsync but has no wrapper for F_BARRIERFSYNC (85), the Apple request that orders a file's writes before later writes without flushing the drive cache. XSH (laputa-systems/xsh, fs.Durability.Barrier) needs it for its durable writes and calls libc::fcntl directly in an unsafe block instead, with its own EINTR retry.
+- **Recommendation:** Add rustix::fs::fcntl_barrierfsync beside fcntl_fullfsync for Apple targets in both backends, with a test that it succeeds on a regular file and a directory on APFS and returns the errno on an unsupported descriptor such as a pipe.
+- **Fix with:** none
 - **Effort:** S
 
