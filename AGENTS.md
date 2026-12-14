@@ -16,16 +16,17 @@
 
 ## XSH and Crabc
 
-[XSH](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) is a Linux consumer of the published
-`laputa-rustix` crate and a test workload for the static [Crabc runtime](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0).
-Keep `linux_raw` the default on supported Linux targets. Rustix owns typed
-fd/syscall and vDSO behavior; it does not route those paths through Crabc for
-runtime policy. `use-libc` is a separate diagnostic or portability path, and
-`use-libc-auxv` is a distinct libc call even on the raw backend.
+For [owned XSH/Laputa static builds](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas), co-develop with
+[Crabc](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) as the preferred runtime provider. Keep Rustix's typed API
+and ownership semantics. Start with `use-libc` or a target-scoped
+`rustix_use_libc` cfg and the owned Crabc sysroot; do not add a separate
+backend or a Crabc dependency to this crate without a demonstrated need.
+Keep current published defaults and the raw backend for the raw+musl
+control and supported standalone consumers.
 
-When a shared clock, descriptor or startup regression points here, first
-compare the normal raw case with the forced-libc case using the existing
-backend and feature-specific tests. Recheck the XSH case with the affected
-revision pinned on the same kernel, then use the existing guest comparison
-if it only fails on Asterinas. Keep Crabc dependencies and consumer-specific
-shims out of Rustix.
+When changing a used libc wrapper, check errno, resource lifetimes and ABI
+on the same kernel with musl then Crabc, then replay the qualified XSH case
+on Asterinas. Attribute real Rustix issues here; implement shared runtime
+policy in Crabc. Document only active exceptions, including generic
+`libc::syscall` calls that skip a typed Crabc wrapper. Do not assume
+`use-libc-auxv` alone selects the libc backend.
