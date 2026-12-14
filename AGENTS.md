@@ -13,3 +13,19 @@
 - Supplemental macOS check: `cargo test --workspace --features all-apis -- --skip xattr::xattr_basic --skip xattr::set --skip seek::test_seek_holes` passed in 104.71s on a busy host; the excluded contracts still require the full suite on ext4.
 - Needs environment: `cargo-llvm-cov` and `cargo-mutants` are unavailable; hand-injected faults replace mutation tooling for the scoped critical boundary.
 - Benchmarks: `make bench-list`, `make bench-check`, `make bench-dry-run BENCH_CASE=getpid`, `make bench-edit`, and `make bench BENCH_CASE=getpid`; choices are statat, fstat, clock, getpid. Full suite: `make bench-full`, manual only. Cargo, the pinned Rust toolchain, and Criterion's existing Cargo dependency are required. Change also needs `jaq` and checks the sample count and estimates for every expected result. Logs and isolated Criterion results go under `.work/bench/`. Costs and representative-workload performance verdicts remain unmeasured on a quiet host.
+
+## XSH and Crabc
+
+[XSH](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) is a Linux consumer of the published
+`laputa-rustix` crate and a test workload for the static [Crabc runtime](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0).
+Keep `linux_raw` the default on supported Linux targets. Rustix owns typed
+fd/syscall and vDSO behavior; it does not route those paths through Crabc for
+runtime policy. `use-libc` is a separate diagnostic or portability path, and
+`use-libc-auxv` is a distinct libc call even on the raw backend.
+
+When a shared clock, descriptor or startup regression points here, first
+compare the normal raw case with the forced-libc case using the existing
+backend and feature-specific tests. Recheck the XSH case with the affected
+revision pinned on the same kernel, then use the existing guest comparison
+if it only fails on Asterinas. Keep Crabc dependencies and consumer-specific
+shims out of Rustix.
