@@ -192,8 +192,6 @@ pub(crate) fn tcsetattr(
     // On Linux, use `TCSETS2`, and fall back to `TCSETS` if needed.
     #[cfg(linux_kernel)]
     {
-        use crate::termios::speed;
-
         let output_speed = termios.output_speed();
         let input_speed = termios.input_speed();
 
@@ -228,13 +226,6 @@ pub(crate) fn tcsetattr(
             ))]
             __c_ospeed: output_speed,
         };
-
-        // Ensure that our input and output speeds are set, as `libc`
-        // routines don't always support setting these separately.
-        termios2.c_cflag &= !c::CBAUD;
-        termios2.c_cflag |= speed::encode(output_speed).unwrap_or(c::BOTHER);
-        termios2.c_cflag &= !c::CIBAUD;
-        termios2.c_cflag |= speed::encode(input_speed).unwrap_or(c::BOTHER) << c::IBSHIFT;
 
         // Copy in the control codes, since libc's `c_cc` array may have a
         // different length from the ioctl's.
