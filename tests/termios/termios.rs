@@ -330,3 +330,22 @@ fn test_termios_tcgetattr_not_tty() {
         rustix::io::Errno::NOTTY
     );
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn test_implicit_input_baud() {
+    use rustix::pty::{openpt, OpenptFlags};
+    use rustix::termios::{tcgetattr, tcsetattr, OptionalActions};
+
+    let pty = openpt(OpenptFlags::RDWR).unwrap();
+    let original = tcgetattr(&pty).unwrap();
+    let mut attrs = original.clone();
+    attrs.set_output_speed(9600).unwrap();
+    tcsetattr(&pty, OptionalActions::Now, &attrs).unwrap();
+    let changed = tcgetattr(&pty).unwrap();
+    assert_eq!(changed.input_speed(), 9600);
+    assert_eq!(changed.output_speed(), 9600);
+
+    tcsetattr(&pty, OptionalActions::Now, &original).unwrap();
+    assert_eq!(tcgetattr(&pty).unwrap().control_modes, original.control_modes);
+}
