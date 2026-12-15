@@ -43,7 +43,7 @@ Next: 6
 - **Area:** filesystem
 - **Where:** src/fs/fcntl_apple.rs; src/backend/libc/fs/syscalls.rs (fcntl_fullfsync)
 - **Problem:** laputa-rustix 1.1.6 wraps fcntl(F_FULLFSYNC) as rustix::fs::fcntl_fullfsync but has no wrapper for F_BARRIERFSYNC (85), the Apple request that orders a file's writes before later writes without flushing the drive cache. XSH (laputa-systems/xsh, fs.Durability.Barrier) needs it for its durable writes and calls libc::fcntl directly in an unsafe block instead, with its own EINTR retry.
-- **Recommendation:** Add rustix::fs::fcntl_barrierfsync beside fcntl_fullfsync for Apple targets in both backends, with a test that it succeeds on a regular file and a directory on APFS and returns the errno on an unsupported descriptor such as a pipe.
+- **Recommendation:** Add rustix::fs::fcntl_barrierfsync beside fcntl_fullfsync for Apple targets in the libc backend (Apple targets never select linux_raw; see build.rs:101-126), with a test that it succeeds on a regular file and a directory on APFS and returns the errno on an unsupported descriptor such as a pipe.
 - **Fix with:** none
 - **Effort:** S
 
