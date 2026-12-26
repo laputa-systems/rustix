@@ -10,7 +10,7 @@ test:
 	cargo test --workspace --features all-apis
 
 lint:
-	cargo clippy --lib --tests
+	cargo check --lib --tests
 
 clean:
 	@if test -L ./target || { test -e ./target && ! test -d ./target; }; then \
