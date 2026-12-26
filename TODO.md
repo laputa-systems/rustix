@@ -20,15 +20,6 @@ Next: 6
 - **Fix with:** refactor-benchmarks
 - **Effort:** M
 
-### RSTX-3 · P3 · Keep timed syscall results observable
-
-- **Area:** performance
-- **Where:** benches/mod.rs:135-175
-- **Problem:** The clock and getpid benchmark loops discard their results without black-boxing or a correctness oracle, so optimizer elimination or hoisting can make the timing unrepresentative. The busy-host getpid run reported sub-nanosecond estimates; that run is not a performance verdict.
-- **Recommendation:** Use observable inputs and results, verify completed work, and inspect the compiled workload before using it for comparisons.
-- **Fix with:** refactor-benchmarks
-- **Effort:** S
-
 ### RSTX-4 · P3 · Receive ancillary data without requesting a peer address
 
 - **Area:** network
