@@ -46,8 +46,22 @@ use criterion::{criterion_group, criterion_main};
     target_os = "redox",
     target_os = "wasi",
 )))]
+#[path = "support/observed.rs"]
+mod observed;
+
+#[cfg(not(any(
+    not(criterion),
+    not(feature = "fs"),
+    not(feature = "process"),
+    not(feature = "time"),
+    not(feature = "stdio"),
+    target_os = "emscripten",
+    target_os = "redox",
+    target_os = "wasi",
+)))]
 mod suite {
-    use criterion::Criterion;
+    use super::observed;
+    use criterion::{black_box, Criterion};
 
     pub(super) fn simple_statat(c: &mut Criterion) {
         use rustix::fs::{statat, AtFlags, CWD};
@@ -130,47 +144,42 @@ mod suite {
 
     #[cfg(not(target_os = "wasi"))]
     pub(super) fn simple_clock_gettime(c: &mut Criterion) {
-        use rustix::time::{clock_gettime, ClockId};
+        use rustix::time::ClockId;
 
+        observed::check_clock();
         c.bench_function("simple clock_gettime", |b| {
             b.iter(|| {
-                let _ = clock_gettime(ClockId::Monotonic);
+                let _ = black_box(observed::rustix_clock(black_box(ClockId::Monotonic)));
             })
         });
     }
 
     #[cfg(not(target_os = "wasi"))]
     pub(super) fn simple_clock_gettime_libc(c: &mut Criterion) {
+        observed::check_clock();
         c.bench_function("simple clock_gettime libc", |b| {
             b.iter(|| {
-                let mut s = std::mem::MaybeUninit::<libc::timespec>::uninit();
-                unsafe {
-                    assert_eq!(
-                        libc::clock_gettime(libc::CLOCK_MONOTONIC, s.as_mut_ptr()),
-                        0
-                    );
-                    let _ = s.assume_init();
-                }
+                let _ = black_box(observed::libc_clock(black_box(libc::CLOCK_MONOTONIC)));
             })
         });
     }
 
     #[cfg(not(target_os = "wasi"))]
     pub(super) fn simple_getpid(c: &mut Criterion) {
-        use rustix::process::getpid;
-
+        observed::check_pid();
         c.bench_function("simple getpid", |b| {
             b.iter(|| {
-                let _ = getpid();
+                let _ = black_box(observed::rustix_pid());
             })
         });
     }
 
     #[cfg(not(target_os = "wasi"))]
     pub(super) fn simple_getpid_libc(c: &mut Criterion) {
+        observed::check_pid();
         c.bench_function("simple getpid libc", |b| {
-            b.iter(|| unsafe {
-                let _ = libc::getpid();
+            b.iter(|| {
+                let _ = black_box(observed::libc_pid());
             })
         });
     }
