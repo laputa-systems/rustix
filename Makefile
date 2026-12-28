@@ -6,11 +6,15 @@ publish-dry-run: ## Check the laputa-rustix publish without uploading or promoti
 
 .PHONY: test lint clean bench-check bench-list bench-edit bench-change bench-dry-run bench bench-full
 
+# Builds use Forge when it is on PATH (the buildlib forge tool installs it),
+# and plain cargo otherwise.
+CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
+
 test:
-	cargo test --workspace --features all-apis
+	$(CARGO) test --workspace --features all-apis
 
 lint:
-	cargo check --lib --tests
+	$(CARGO) check --lib --tests
 
 clean:
 	@if test -L ./target || { test -e ./target && ! test -d ./target; }; then \
