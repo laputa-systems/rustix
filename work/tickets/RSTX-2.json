@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rustix",
+    "id": "RSTX-2"
+  },
+  "title": "Measure representative consumer workloads",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The benchmarks time individual stat, fstat, clock and getpid calls; they do not measure a consumer journey, allocations, binary size or end-to-end throughput. A wrapper regression in a real workload can escape this microbenchmark set. Where: benches/mod.rs:50.",
+  "recommendation": "Choose a representative consumer workload with a correctness oracle and resource measurements, then add a bounded comparison and attribution path.",
+  "scope": [
+    "benches/mod.rs"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rustix",
+    "id": "RSTX-1"
+  },
+  "title": "Point fork badges at the fork package and CI",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The fork README identifies the Windows-free fork, but its CI, crate and API badges still link to bytecodealliance/rustix and the upstream rustix package. Readers following those badges see upstream status and documentation rather than this fork. Where: README.md:8-14.",
+  "recommendation": "Choose fork-specific status and package links and update the badge destinations when authorized to edit the inherited lines.",
+  "scope": [
+    "README.md"
+  ]
+}
