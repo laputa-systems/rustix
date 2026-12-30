@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/rustix",
+    "id": "RSTX-4"
+  },
+  "title": "Receive ancillary data without requesting a peer address",
+  "priority": "P3",
+  "state": "open",
+  "problem": "laputa-rustix 1.1.6 always supplies sockaddr storage when recvmsg receives a descriptor on an already-connected Unix stream. Manganese's frozen appliance ABI records SCM_RIGHTS with msg_name=NULL. A native x86-64 musl trace of the network-worker TLS bootstrap reported an extra recvmsg argument combination only because the Rustix call requested a source address. A narrow libc receive call with msg_name=NULL lets that caller keep using Rustix's ancillary drain.",
+  "recommendation": "Add a connected-socket receive API that leaves msg_name null and independently returns the byte count, flags and owned ancillary messages. Preserve the existing address-returning API. Test a Unix stream pair passing an SCM_RIGHTS descriptor with MSG_CMSG_CLOEXEC, a truncated control buffer with deterministic fd cleanup, and a trace showing msg_name=NULL on Linux. Verify both backends.",
+  "scope": [
+    "src/net/send_recv/msg.rs",
+    "src/backend/linux_raw/net/syscalls.rs",
+    "src/backend/libc/net/syscalls.rs"
+  ]
+}
